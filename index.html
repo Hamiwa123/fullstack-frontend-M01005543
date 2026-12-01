@@ -102,9 +102,11 @@
                     this.cart.push(lesson.id);
                     lesson.availability = lesson.availability - 1;
                 },
+
                 canAddToCart(lesson) {
                     return lesson.availability > 0
                 },
+
                 async checkout() {
                     let order = {
                         name: this.order.name,
@@ -118,9 +120,15 @@
                         body: JSON.stringify(order)
                     };
                     let response = await fetch(BASE_URL + "/orders", options);
+                    for (let i = 0; i < this.lessons.length; i++) {
+                        if (this.cartCount(this.lessons[i].id) > 0) {
+                            await this.updateLesson(this.lessons[i]);
+                        }
+                    }
                     this.confirmationMessage = "Thank you, " + this.order.name + ", order confirmed.";
                     this.cart = [];
                 },
+
                 cartCount(id) {
                     let count = 0;
                     for (let i = 0; i < this.cart.length; i++) {
@@ -130,19 +138,32 @@
                     }
                     return count;
                 },
+
                 removeFromCart(lesson) {
                     let index = this.cart.indexOf(lesson.id);
                     this.cart.splice(index, 1);
                     lesson.availability = lesson.availability + 1;
                 },
+
+                async updateLesson(lesson) {
+                    const options = {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ availability: lesson.availability })
+                    };
+                    let response = await fetch(BASE_URL + "/lessons/" + lesson._id, options);
+                },
+
                 toggleCart() {
                     this.displayCart = !this.displayCart;
                 },
+
                 async fetchData() {
                     const url = BASE_URL + "/lessons"
                     let response = await fetch(url);
                     this.lessons = await response.json();
                 },
+                
                 imageAddress(lesson) {
                     return BASE_URL + "/" + lesson.image;
                 }
