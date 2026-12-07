@@ -10,6 +10,7 @@ Express.js app GitHub repo: https://github.com/Hamiwa123/fullstack-backend-M0100
 Express.js on Render (all lessons): https://fullstack-backend-m01005543.onrender.com/lessons
 
 Files:
-
 index.html – the Vue.js app
 style.css – the styling
+
+Waring: Lessons take a long time to load on the first time
