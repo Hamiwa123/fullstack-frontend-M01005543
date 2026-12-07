@@ -1,0 +1,174 @@
+/* style.css */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+
+/* center the app and limit the width */
+#app {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* title in the top middle */
+h1 {
+    text-align: center;
+}
+
+/* top bar spacing */
+.top-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+/* grey box on the left of the top bar for sort by or the checkout title */
+.top-box {
+    flex: 1;
+    background-color: #D3D3D3;
+    border: 1px solid #000000;
+    padding: 10px;
+    margin: 0;
+}
+
+/* each lesson in its own box */
+.lesson {
+    display: flex;
+    align-items: center;
+    background-color: #D3D3D3;
+    border: 1px solid #000000;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+/* picture on the left of the box in a square shape */
+.lesson img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    margin-right: 15px;
+}
+
+/* subject and details start at the top next to the picture */
+.details {
+    align-self: flex-start;
+}
+
+.details h2 {
+    margin: 0 0 5px 0;
+}
+
+.details p {
+    margin: 4px 0;
+}
+
+/* buttons put on the right */
+.add-button {
+    margin-left: auto;
+    padding: 12px 24px;
+    font-size: 16px;
+}
+
+/* add to cart and cart buttons */
+.green-button {
+    background-color: #008000;
+    color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+}
+
+/* buttons turn a darker green when the user hovers over it */
+.green-button:hover {
+    background-color: #006400;
+}
+
+/* buttons greyed out when cart is empty or out of stock */
+.green-button:disabled {
+    background-color: #A9A9A9;
+    color: #606060;
+    cursor: not-allowed;
+}
+
+/* checkout title in the same style as sort by */
+.page-title {
+    font-size: 20px;
+}
+
+/* cart/homepage button on the right of the top bar */
+.top-button {
+    margin-left: auto;
+    padding: 8px 24px;
+    font-size: 16px;
+}
+
+/* checkout page
+cart on the left and details box on the right */
+.checkout-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+/* cart takes up the rest of the space */
+.cart-list {
+    flex: 1;
+}
+
+/* red outlined remove button, on the right of each cart box */
+.remove-button {
+    margin-left: auto;
+    padding: 12px 24px;
+    font-size: 16px;
+    background-color: #FFFFFF;
+    color: #FF0000;
+    border: 2px solid #FF0000;
+    cursor: pointer;
+}
+
+/* fills red with white text when the user hovers over it */
+.remove-button:hover {
+    background-color: #FF0000;
+    color: #FFFFFF;
+}
+
+/* grey order box on the right which is the same style as the lesson boxes */
+.order-box {
+    margin-top: 40px;
+    width: 300px;
+    background-color: #D3D3D3;
+    border: 1px solid #000000;
+    padding: 10px;
+}
+
+/* line up cart and details to the same height */
+.cart-list h3,
+.order-box h3 {
+    margin-top: 0;
+}
+
+.cart-list h3 {
+    line-height: 24px;
+    margin-bottom: 16px;
+}
+
+.order-box input {
+    width: 95%;
+    padding: 5px;
+}
+
+/* cart total in bold directly above the checkout button */
+.cart-total {
+    font-weight: bold;
+}
+
+/* checkout button same size as add to cart */
+.checkout-button {
+    padding: 12px 24px;
+    font-size: 16px;
+}
+
+/*order confirmed message in bold */
+.confirmation {
+    font-weight: bold;
+}

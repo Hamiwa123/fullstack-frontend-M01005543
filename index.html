@@ -2,20 +2,29 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <title> After School Lesson </title>
+
+    <!-- loading Vue 3 from CDN -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"> </script>
+    <!-- loading stylesheet -->
+     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+
+    <!-- everything handled by Vue -->
     <div id="app">
         <h1 v-text="title"></h1>
 
-        <button v-on:click="toggleCart()" v-bind:disabled="numberOfItems == 0 && !displayCart">Cart
-            ({{numberOfItems}})</button>
+    <!-- top bar has two boxes on each page
+         on the right is the cart and homepage buttons -->
+    <div class="top-bar">
 
-        <div v-if="!displayCart">
-            <p>Sort by:
+        <!-- on the left is sort by options and checkout (only shown in the lessons page)-->
+        <p class="top-box" v-if="!displayCart">Sort by:
+
                 <select v-model="sortType">
                     <option value="subject">Subject</option>
                     <option value="location">Location</option>
@@ -24,111 +33,198 @@
                 </select>
                 <input type="radio" v-model="sortAscending" v-bind:value="true"> Ascending
                 <input type="radio" v-model="sortAscending" v-bind:value="false"> Descending
-            </p>
+        </p>
+        <!-- on the checkout page, it says checkout instead -->
+         <h2 class="top-box page-title" v-else> Checkout </h2>
 
-            <div v-for="lesson in sortedLessons">
-                <img v-bind:src="imageAddress(lesson)" v-bind:alt="lesson.imageAlt" width="300">
-                <h2 v-text="lesson.subject"></h2>
-                <p> Location: {{lesson.location}}</p>
-                <p> Price: £{{lesson.price}}</p>
-                <p> Spaces: {{lesson.availability}}</p>
-                <button v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)">Add to cart</button>
+        <!-- on the right is the cart button (only shown in the lessons page) disabled if cart is empty 
+             i used ({{numberOfItems}}) to display the number of lessons in the cart -->
+        <button class="green-button top-button" v-if="!displayCart" v-on:click="toggleCart()" v-bind:disabled="numberOfItems == 0">Cart ({{numberOfItems}})</button>
+
+        <!-- on the right is the homepage button (only shown in the checkout page) -->
+        <button class="green-button top-button" v-else v-on:click="toggleCart()">Homepage</button>
+    </div>
+
+        <!-- lessons page is shown if displayCart is false -->
+        <div v-if="!displayCart">
+
+            <!-- lessons are displayed in a loop, sorted by the selected sort type and order -->
+            <div class="lesson" v-for="lesson in sortedLessons">
+                <!-- the images come from the server (imageAddress builds the full address) -->
+                <img v-bind:src="imageAddress(lesson)" v-bind:alt="lesson.imageAlt">
+                <!-- subjects with their price under it, then location and available spaces -->
+                <div class="details">
+                    <h2 v-text="lesson.subject"></h2>
+                    <p> Price: £{{lesson.price}}</p>
+                    <p> Location: {{lesson.location}}</p>
+                    <p> Spaces: {{lesson.availability}}</p>
+                </div>
+
+                <!-- add to cart button is disabled if there are no spaces left -->
+                <button class="add-button green-button" v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)">Add to cart</button>
             </div>
         </div>
 
         <div v-else>
-            <h2> Checkout </h2>
 
-            <h3>Your cart</h3>
-            <div v-for="lesson in lessons">
-                <p v-if="cartCount(lesson.id) > 0">
-                    {{lesson.subject}} x {{cartCount(lesson.id)}}
-                    <button v-on:click="removeFromCart(lesson)">Remove</button>
-                </p>
+            <!-- there are two columns -->
+            <div class="checkout-layout">
+
+                <!-- on the left are the lessons in the cart -->
+                <div class="cart-list">
+
+                    <h3>Your cart</h3>
+                    <!-- shown instead of the lessons when nothing is in the cart -->
+                    <p class="lesson" v-if="numberOfItems == 0">Your cart is empty.</p>
+                    <!-- go through every lesson but only show the ones that are in the cart -->
+                    <div v-for="lesson in lessons">
+
+                        <div class="lesson" v-if="cartCount(lesson.id) > 0">
+                            <div class="details">
+                                <h2 v-text="lesson.subject"></h2>
+                                <p> Price: £{{lesson.price}}</p>
+                                <p> Location: {{lesson.location}}</p>
+                                <p> Quantity: {{cartCount(lesson.id)}}</p>
+                                <!-- price of one lesson * number of lessons to get total -->
+                                <p> Total: £{{lesson.price * cartCount(lesson.id)}}</p>
+                            </div>
+                            <button class="remove-button" v-on:click="removeFromCart(lesson)">Remove</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- on the right are name, phone, cart total and the checkout button -->
+                <div class="order-box">
+                    <h3>Your details</h3>
+                    <p> Name: <input v-model="order.name"></p>
+                    <p> Phone: <input v-model="order.phone"></p>
+                    <p class="cart-total">Cart total: £{{cartTotal}}</p>
+                    <!-- only enabled when the name and phone are valid (canCheckout) -->
+                    <button class="green-button checkout-button" v-on:click="checkout()" v-bind:disabled="!canCheckout">Checkout</button>
+                    <!-- shows an 'order confirmed' message after checkout -->
+                    <p class="confirmation">{{confirmationMessage}}</p>
+                </div>
             </div>
-
-            <h3>Your details</h3>
-            <p> Name: <input v-model="order.name"></p>
-            <p> Phone: <input v-model="order.phone"></p>
-            <button v-on:click="checkout()" v-bind:disabled="!canCheckout">Checkout</button>
-            <p>{{confirmationMessage}}</p>
         </div>
     </div>
 
     <script type="module">
-        const { createApp } = Vue
-        const BASE_URL = "https://fullstack-backend-m01005543.onrender.com"
+
+        const { createApp } = Vue;
+        // the backend server address on render
+        const BASE_URL = "https://fullstack-backend-m01005543.onrender.com";
         const lessonsApp = createApp({
+            // all the data the page needs to remember
             data() {
                 return {
                     title: "After-School Lessons",
-                    lessons: [],
-                    cart: [],
+                    lessons: [],    // the lessons fetched from the server
+                    cart: [],   // the lessons in the cart
                     displayCart: false,
                     order: {
                         name: "",
                         phone: ""
                     },
                     confirmationMessage: "",
-                    sortType: "price",
-                    sortAscending: true
+                    sortType: "price", // type of sorting
+                    sortAscending: true // whether to sort ascending or descending
                 }
             },
+
+            // fetch the lessons from the server when the page is created
             created() {
-                this.fetchData()
+                this.fetchData();
             },
+
+            // computed properties are automatically updated when the data they depend on changes
             computed: {
+                
+                // number of lessons in the cart
                 numberOfItems() {
-                    return this.cart.length
+                    return this.cart.length;
                 },
+
+                // total price of the lessons in the cart
+        		cartTotal() {
+                    let total = 0;
+                    for (let i = 0; i < this.lessons.length; i++) {
+                        total = total + this.lessons[i].price * this.cartCount(this.lessons[i].id);
+                    }
+                    return total;
+                },
+
+                // checks if the name and phone are valid 
+                // name must be letters and phone must be numbers only and atleast one lesson must be in the cart
                 canCheckout() {
                     let nameOK = /^[A-Za-z]+( [A-Za-z]+)*$/.test(this.order.name);
                     let phoneOK = /^[0-9]+$/.test(this.order.phone);
-                    return nameOK && phoneOK;
+                    return nameOK && phoneOK && this.cart.length > 0;
                 },
+
+                // returns the lessons sorted by the specified type and order
                 sortedLessons() {
                     let sortType = this.sortType;
                     let ascending = this.sortAscending;
+                    // compares two lessons based and sorts them based on the sortType and sortAscending values
                     function compare(a, b) {
                         if (a[sortType] > b[sortType]) return ascending ? 1 : -1;
                         if (a[sortType] < b[sortType]) return ascending ? -1 : 1;
                         return 0;
                     }
+                    // returns a copy of the lessons array sorted by the compare function
                     return this.lessons.slice().sort(compare);
                 }
             },
+
+            // methods are functions that get called from the page
             methods: {
+
+                // adds a lesson to the cart and decreases its availability
                 addToCart(lesson) {
                     this.cart.push(lesson.id);
+                    // clears last confirmation message
+                    this.confirmationMessage = "";
                     lesson.availability = lesson.availability - 1;
                 },
 
+                // sees if a lesson can be added to the cart (availability > 0)
                 canAddToCart(lesson) {
                     return lesson.availability > 0
                 },
 
+                // sends the order to the server and updates the lessons availability (POST /orders and PUT /lessons/:id)
                 async checkout() {
+                    // create an order object with the name, phone, lessonIDs and spaces
                     let order = {
                         name: this.order.name,
                         phone: this.order.phone,
                         lessonIDs: this.cart,
                         spaces: this.cart.length
                     };
+
+                    // send the order to the server
+                    // fetch is GET by default but POST is needed so the order is sent in the body of the request
                     const options = {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
+                        // turned it into text with stringify so it can be sent to the server
                         body: JSON.stringify(order)
                     };
-                    let response = await fetch(BASE_URL + "/orders", options);
+
+                    await fetch(BASE_URL + "/orders", options);
+                    // update the lessons availability on the server
                     for (let i = 0; i < this.lessons.length; i++) {
                         if (this.cartCount(this.lessons[i].id) > 0) {
                             await this.updateLesson(this.lessons[i]);
                         }
                     }
                     this.confirmationMessage = "Thank you, " + this.order.name + ", order confirmed.";
+                    // reset the cart to empty
                     this.cart = [];
                 },
 
+                // counts how many of a lesson are in the cart
+                // used in total price and quantity in the checkout page
                 cartCount(id) {
                     let count = 0;
                     for (let i = 0; i < this.cart.length; i++) {
@@ -139,37 +235,44 @@
                     return count;
                 },
 
+                // removes a lesson from the cart and increases its availability
                 removeFromCart(lesson) {
                     let index = this.cart.indexOf(lesson.id);
                     this.cart.splice(index, 1);
                     lesson.availability = lesson.availability + 1;
                 },
 
+                // updates the availability of a lesson on the server (PUT /lessons/:id)
+                // mongodb automatically generated an ID for each lesson
                 async updateLesson(lesson) {
                     const options = {
                         method: "PUT",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ availability: lesson.availability })
                     };
-                    let response = await fetch(BASE_URL + "/lessons/" + lesson._id, options);
+                    await fetch(BASE_URL + "/lessons/" + lesson._id, options);
                 },
 
+                // toggle between the lessons page and the checkout page
                 toggleCart() {
                     this.displayCart = !this.displayCart;
                 },
 
+                // fetches the lessons from the server (GET /lessons)
                 async fetchData() {
-                    const url = BASE_URL + "/lessons"
-                    let response = await fetch(url);
+                    let response = await fetch(BASE_URL + "/lessons");
                     this.lessons = await response.json();
                 },
                 
+                // builds the full address of a lesson image
                 imageAddress(lesson) {
                     return BASE_URL + "/" + lesson.image;
                 }
             }
-        })
-        lessonsApp.mount('#app')
+        });
+
+        // mount the vue app to the #app div in the HTML
+        lessonsApp.mount('#app');
     </script>
 </body>
 
